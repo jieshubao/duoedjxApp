@@ -1,0 +1,89 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build --if-present
+
+      - name: Deploy to staging
+        id: deploy
+        run: |
+          echo "Deploying to staging environment..."
+          # Replace with your deployment command, e.g.:
+          # npx vercel --token=${{ secrets.VERCEL_TOKEN }}
+          # aws s3 sync dist/ s3://staging-bucket
+          # docker build -t app:staging . && docker push app:staging
+          echo "url=https://staging.example.com" >> "$GITHUB_OUTPUT"
+          echo "Staging deployment complete."
+
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build --if-present
+
+      - name: Deploy to production
+        id: deploy
+        run: |
+          echo "Deploying to production environment..."
+          # Replace with your deployment command, e.g.:
+          # npx vercel --prod --token=${{ secrets.VERCEL_TOKEN }}
+          # aws s3 sync dist/ s3://production-bucket
+          # kubectl apply -f k8s/
+          echo "url=https://example.com" >> "$GITHUB_OUTPUT"
+          echo "Production deployment complete."
+
+      - name: Post-deployment health check
+        run: |
+          echo "Running health check..."
+          # Replace with your health check, e.g.:
+          # curl -f https://example.com/health || exit 1
+          echo "Health check passed."
