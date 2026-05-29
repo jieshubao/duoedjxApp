@@ -1,0 +1,11 @@
+{
+  "name": "duoedjxapp",
+  "version": "1.0.0",
+  "description": "duoedjxApp",
+  "scripts": {
+    "build": "echo \"No build step configured yet\"",
+    "test": "echo \"No tests configured yet\"",
+    "lint": "echo \"No linter configured yet\""
+  },
+  "license": "MIT"
+}
